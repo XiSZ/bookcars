@@ -4,7 +4,7 @@ import { nanoid } from 'nanoid'
 import escapeStringRegexp from 'escape-string-regexp'
 import mongoose from 'mongoose'
 import { Request, Response } from 'express'
-import nodemailer from 'nodemailer'
+import type { SendMailOptions } from 'nodemailer'
 import * as bookcarsTypes from ':bookcars-types'
 import Booking from '../models/Booking'
 import Car from '../models/Car'
@@ -134,7 +134,7 @@ export const create = async (req: Request, res: Response) => {
 
             // mail
             if (admin.enableEmailNotifications) {
-              const mailOptions: nodemailer.SendMailOptions = {
+              const mailOptions: SendMailOptions = {
                 from: env.SMTP_FROM,
                 to: admin.email,
                 subject: message,

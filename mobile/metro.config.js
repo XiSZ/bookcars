@@ -19,6 +19,11 @@ config.resolver.resolveRequest = function packageExportsResolver(context, module
         );
     }
 
+    // query-string needs the CommonJS form of the ESM-only decode-uri-component
+    if (moduleImport === 'decode-uri-component' && /[\\/]query-string[\\/]/.test(context.originModulePath)) {
+        return { type: 'sourceFile', filePath: path.resolve(__dirname, 'utils/decodeUriComponentShim.js') };
+    }
+
     // Fall back to normal resolution
     return context.resolveRequest(context, moduleImport, platform);
 };
