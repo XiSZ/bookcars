@@ -3,14 +3,24 @@ name: test
 on:
   push:
     branches: [ main ]
-  # pull_request:
-  #   branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  issues: write # comment on tracking issues when a coverage upload fails
 
 jobs:
   test:
 
     runs-on: ubuntu-latest
     environment: test
+
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
     
     strategy:
       matrix:
@@ -18,9 +28,9 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ matrix.node-version }}
         
@@ -65,41 +75,41 @@ jobs:
            npm install
            npm test
       env:
-        NODE_ENV: ${{ vars.NODE_ENV }}
-        BC_CI: ${{ vars.BC_CI }}
-        BC_HTTPS: ${{ vars.BC_HTTPS }}
-        BC_DB_URI: ${{ secrets.BC_DB_URI }}
-        BC_DB_SSL: ${{ vars.BC_DB_SSL }}
+        NODE_ENV: ${{ vars.NODE_ENV || 'development' }}
+        BC_CI: ${{ vars.BC_CI || 'true' }}
+        BC_HTTPS: ${{ vars.BC_HTTPS || 'false' }}
+        BC_DB_URI: ${{ secrets.BC_DB_URI || 'mongodb://127.0.0.1:27017/bookcars' }}
+        BC_DB_SSL: ${{ vars.BC_DB_SSL || 'false' }}
         BC_DB_DEBUG: ${{ vars.BC_DB_DEBUG }}
-        BC_COOKIE_SECRET: ${{ secrets.BC_COOKIE_SECRET }}
-        BC_AUTH_COOKIE_DOMAIN: ${{ vars.BC_AUTH_COOKIE_DOMAIN }}
-        BC_JWT_SECRET: ${{ secrets.BC_JWT_SECRET }}
-        BC_JWT_EXPIRE_AT: ${{ vars.BC_JWT_EXPIRE_AT }}
-        BC_TOKEN_EXPIRE_AT: ${{ vars.BC_TOKEN_EXPIRE_AT }}
-        BC_SMTP_HOST: ${{ secrets.BC_SMTP_HOST }}
-        BC_SMTP_PORT: ${{ secrets.BC_SMTP_PORT }}
-        BC_SMTP_USER: ${{ secrets.BC_SMTP_USER }}
-        BC_SMTP_PASS: ${{ secrets.BC_SMTP_PASS }}
-        BC_SMTP_FROM: ${{ secrets.BC_SMTP_FROM }}
-        BC_DEFAULT_LANGUAGE: ${{ vars.BC_DEFAULT_LANGUAGE }}
-        BC_CDN_USERS: ${{ vars.BC_CDN_USERS }}
-        BC_CDN_TEMP_USERS: ${{ vars.BC_CDN_TEMP_USERS }}
-        BC_CDN_CARS: ${{ vars.BC_CDN_CARS }}
-        BC_CDN_TEMP_CARS: ${{ vars.BC_CDN_TEMP_CARS }}
-        BC_CDN_LOCATIONS: ${{ vars.BC_CDN_LOCATIONS }}
-        BC_CDN_TEMP_LOCATIONS: ${{ vars.BC_CDN_TEMP_LOCATIONS }}
-        BC_CDN_CONTRACTS: ${{ vars.BC_CDN_CONTRACTS }}
-        BC_CDN_TEMP_CONTRACTS: ${{ vars.BC_CDN_TEMP_CONTRACTS }}
-        BC_CDN_LICENSES: ${{ vars.BC_CDN_LICENSES }}
-        BC_CDN_TEMP_LICENSES: ${{ vars.BC_CDN_TEMP_LICENSES }}      
-        BC_ADMIN_HOST: ${{ vars.BC_ADMIN_HOST }}
-        BC_FRONTEND_HOST: ${{ vars.BC_FRONTEND_HOST }}
-        BC_MINIMUM_AGE: ${{ vars.BC_MINIMUM_AGE }}
+        BC_COOKIE_SECRET: ${{ secrets.BC_COOKIE_SECRET || 'ci-only-cookie-secret' }}
+        BC_AUTH_COOKIE_DOMAIN: ${{ vars.BC_AUTH_COOKIE_DOMAIN || 'localhost' }}
+        BC_JWT_SECRET: ${{ secrets.BC_JWT_SECRET || 'ci-only-jwt-secret' }}
+        BC_JWT_EXPIRE_AT: ${{ vars.BC_JWT_EXPIRE_AT || '86400' }}
+        BC_TOKEN_EXPIRE_AT: ${{ vars.BC_TOKEN_EXPIRE_AT || '86400' }}
+        BC_SMTP_HOST: ${{ secrets.BC_SMTP_HOST || 'localhost' }}
+        BC_SMTP_PORT: ${{ secrets.BC_SMTP_PORT || '587' }}
+        BC_SMTP_USER: ${{ secrets.BC_SMTP_USER || 'ci' }}
+        BC_SMTP_PASS: ${{ secrets.BC_SMTP_PASS || 'ci' }}
+        BC_SMTP_FROM: ${{ secrets.BC_SMTP_FROM || 'ci@example.com' }}
+        BC_DEFAULT_LANGUAGE: ${{ vars.BC_DEFAULT_LANGUAGE || 'en' }}
+        BC_CDN_USERS: ${{ vars.BC_CDN_USERS || '/tmp/cdn/users' }}
+        BC_CDN_TEMP_USERS: ${{ vars.BC_CDN_TEMP_USERS || '/tmp/cdn/temp/users' }}
+        BC_CDN_CARS: ${{ vars.BC_CDN_CARS || '/tmp/cdn/cars' }}
+        BC_CDN_TEMP_CARS: ${{ vars.BC_CDN_TEMP_CARS || '/tmp/cdn/temp/cars' }}
+        BC_CDN_LOCATIONS: ${{ vars.BC_CDN_LOCATIONS || '/tmp/cdn/locations' }}
+        BC_CDN_TEMP_LOCATIONS: ${{ vars.BC_CDN_TEMP_LOCATIONS || '/tmp/cdn/temp/locations' }}
+        BC_CDN_CONTRACTS: ${{ vars.BC_CDN_CONTRACTS || '/tmp/cdn/contracts' }}
+        BC_CDN_TEMP_CONTRACTS: ${{ vars.BC_CDN_TEMP_CONTRACTS || '/tmp/cdn/temp/contracts' }}
+        BC_CDN_LICENSES: ${{ vars.BC_CDN_LICENSES || '/tmp/cdn/licenses' }}
+        BC_CDN_TEMP_LICENSES: ${{ vars.BC_CDN_TEMP_LICENSES || '/tmp/cdn/temp/licenses' }}
+        BC_ADMIN_HOST: ${{ vars.BC_ADMIN_HOST || 'http://localhost:3001/' }}
+        BC_FRONTEND_HOST: ${{ vars.BC_FRONTEND_HOST || 'http://localhost:3002/' }}
+        BC_MINIMUM_AGE: ${{ vars.BC_MINIMUM_AGE || '21' }}
         BC_EXPO_ACCESS_TOKEN: ${{ secrets.BC_EXPO_ACCESS_TOKEN }}
         BC_STRIPE_SECRET_KEY: ${{ secrets.BC_STRIPE_SECRET_KEY }}
         BC_PAYPAL_CLIENT_ID: ${{ secrets.BC_PAYPAL_CLIENT_ID }}
         BC_PAYPAL_CLIENT_SECRET: ${{ secrets.BC_PAYPAL_CLIENT_SECRET }}
-        BC_ADMIN_EMAIL: ${{ vars.BC_ADMIN_EMAIL }}
+        BC_ADMIN_EMAIL: ${{ vars.BC_ADMIN_EMAIL || 'admin@bookcars.ma' }}
 
     # - name: Show coverage report content
     #   run: |
@@ -109,7 +119,7 @@ jobs:
     - name: Upload coverage reports to Codecov
       id: codecov
       continue-on-error: true
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./cobertura-coverage.xml
@@ -119,7 +129,7 @@ jobs:
 
     - name: Notify Codecov Status in case of failure
       if: steps.codecov.outcome != 'success'
-      uses: actions/github-script@v7
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
           script: |
             const issues = await github.rest.issues.listForRepo({
@@ -141,7 +151,7 @@ jobs:
     - name: Upload coverage reports to Coveralls
       id: coveralls
       continue-on-error: true
-      uses: coverallsapp/github-action@v2
+      uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
       with:
         file: ./backend/coverage/cobertura-coverage.xml
         base-path: backend
@@ -150,7 +160,7 @@ jobs:
 
     - name: Notify Coveralls Status in case of failure
       if: steps.coveralls.outcome != 'success'
-      uses: actions/github-script@v7
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
             const issues = await github.rest.issues.listForRepo({

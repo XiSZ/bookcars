@@ -1,0 +1,70 @@
+name: mobile-native
+
+# Compiles the Android and iOS apps, so that a dependency update cannot break a
+# platform unnoticed. Unsigned, with placeholder Firebase files: not for release.
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'mobile/**'
+      - 'packages/**'
+      - '.github/workflows/mobile-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install
+        working-directory: mobile
+        run: |
+          npm install
+          npm run install:dependencies
+          cp .env.example .env
+          echo '{"project_info":{"project_number":"1","project_id":"ci"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"com.bookcars"}},"api_key":[{"current_key":"ci"}]}],"configuration_version":"1"}' > google-services.json
+      - name: Build
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform android
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      - name: Install
+        working-directory: mobile
+        run: |
+          npm install
+          npm run install:dependencies
+          cp .env.example .env
+          plist=GoogleService-Info.plist
+          plutil -create xml1 "$plist"
+          for key in API_KEY GCM_SENDER_ID PROJECT_ID GOOGLE_APP_ID CLIENT_ID; do
+            plutil -insert "$key" -string ci "$plist"
+          done
+          plutil -insert BUNDLE_ID -string com.bookcars "$plist"
+          plutil -insert REVERSED_CLIENT_ID -string com.googleusercontent.apps.ci "$plist"
+      - name: Build
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform ios
+          xcodebuild -workspace ios/BookCars.xcworkspace -scheme BookCars -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
