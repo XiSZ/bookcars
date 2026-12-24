@@ -3,11 +3,9 @@ import tsPlugin from '@typescript-eslint/eslint-plugin'
 import reactPlugin from 'eslint-plugin-react'
 import reactHooksPlugin from 'eslint-plugin-react-hooks'
 import reactRefreshPlugin from 'eslint-plugin-react-refresh'
-import reactCompilerPlugin from 'eslint-plugin-react-compiler'
 
 const config = [
   { ...reactPlugin.configs.flat.recommended, settings: { react: { version: 'detect' } } },
-  reactCompilerPlugin.configs.recommended,
   {
     ignores: [
       'node_modules/',
@@ -33,6 +31,11 @@ const config = [
     rules: {
       'semi': ['error', 'never'],
       'brace-style': ['error', '1tbs'],
+      ...reactHooksPlugin.configs.flat.recommended.rules,
+      'react-hooks/rule-suppression': 'error',
+      // The former react-compiler/react-compiler rule did not report these two
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       'react/jsx-filename-extension': ['warn', { extensions: ['.tsx', '.ts'] }],
@@ -72,7 +75,6 @@ const config = [
       'no-multi-spaces': 'error',
       'padded-blocks': ['error', 'never'],
       'no-irregular-whitespace': 'error',
-      'react-compiler/react-compiler': 'error',
     },
   }
 ]

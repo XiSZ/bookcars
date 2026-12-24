@@ -33,6 +33,7 @@
     "plugins": [
       "expo-localization",
       "./plugins/usesCleartextTraffic",
+      "./plugins/iosModularHeaders",
       [
         "expo-splash-screen",
         {

@@ -2,7 +2,7 @@ import mongoose from 'mongoose'
 import escapeStringRegexp from 'escape-string-regexp'
 import { Expo, ExpoPushMessage, ExpoPushTicket } from 'expo-server-sdk'
 import { Request, Response } from 'express'
-import nodemailer from 'nodemailer'
+import type { SendMailOptions } from 'nodemailer'
 import path from 'node:path'
 import asyncFs from 'node:fs/promises'
 import * as bookcarsTypes from ':bookcars-types'
@@ -83,7 +83,7 @@ export const notify = async (driver: env.User, bookingId: string, user: env.User
 
   // mail
   if (user.enableEmailNotifications) {
-    const mailOptions: nodemailer.SendMailOptions = {
+    const mailOptions: SendMailOptions = {
       from: env.SMTP_FROM,
       to: user.email,
       subject: message,
@@ -149,7 +149,7 @@ export const confirm = async (user: env.User, supplier: env.User, booking: env.B
     }
   }
 
-  const mailOptions: nodemailer.SendMailOptions = {
+  const mailOptions: SendMailOptions = {
     from: env.SMTP_FROM,
     to: user.email,
     subject: `${i18n.t('BOOKING_CONFIRMED_SUBJECT_PART1')} ${booking._id} ${i18n.t('BOOKING_CONFIRMED_SUBJECT_PART2')}`,
@@ -248,7 +248,7 @@ export const checkout = async (req: Request, res: Response) => {
 
       i18n.locale = user.language
 
-      const mailOptions: nodemailer.SendMailOptions = {
+      const mailOptions: SendMailOptions = {
         from: env.SMTP_FROM,
         to: user.email,
         subject: i18n.t('ACCOUNT_ACTIVATION_SUBJECT'),
@@ -426,7 +426,7 @@ const notifyDriver = async (booking: env.Booking) => {
 
   // mail
   if (driver.enableEmailNotifications) {
-    const mailOptions: nodemailer.SendMailOptions = {
+    const mailOptions: SendMailOptions = {
       from: env.SMTP_FROM,
       to: driver.email,
       subject: message,
